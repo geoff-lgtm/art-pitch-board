@@ -273,7 +273,13 @@
      world; --mm-h is what a 12,280px-tall minimap is allowed to stand, because
      at a 4200:12280 aspect ratio the map is sized by HEIGHT, never by width. */
   --sidebar-w:230px;
-  --mm-h:clamp(132px, 30vh, 320px);
+  /* 30vh -> 18vh. With the Creator Lane bar above it the sidebar is 56px
+     shorter than the window, and at 30vh the map alone wanted 246px — more
+     than the eight-row nav it sits under (223px). The sidebar needed 808px
+     to hold both and had 712, so three of the eight sections sat behind a
+     scrollbar on an ordinary laptop. The map is an orientation device; the
+     rows are the only way to reach section 8. The map gives. */
+  --mm-h:clamp(96px, 16vh, 260px);
 
   /* Type */
   --font-display:'Fraunces','Iowan Old Style',Georgia,serif;
@@ -355,10 +361,50 @@ button, input, select, textarea { font: inherit; color: inherit; }
 button { background: none; border: 0; padding: 0; }
 a { color: var(--navy-mid); text-decoration-thickness: 1px; text-underline-offset: 2px; }
 
+/* --- the studio's site bar, and the room it takes ------------------------ */
+/* The board is a 100dvh application, so anything above it has to come OUT of
+   that height or the bottom of the board goes under the fold. One token does
+   it, and the bar and the app both read from it. */
+:root { --sitebar-h: 56px; }
+
+.sitebar {
+  height: var(--sitebar-h);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 0 24px;
+  background: #161616;            /* read off creatorlanestudios.com */
+  border-bottom: 1px solid rgba(255, 255, 255, .10);
+}
+.sitebar__mark {
+  font: 700 14px/1 Montserrat, var(--font-ui);
+  letter-spacing: 4px;
+  text-transform: uppercase;
+  color: #F7F7F7;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.sitebar__mark:hover { color: #FFFFFF; text-decoration: underline; text-underline-offset: 4px; }
+.sitebar__note {
+  font: 500 11px/1 var(--font-ui);
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  color: rgba(247, 247, 247, .55);
+  white-space: nowrap;
+}
+/* A phone has no room for 4px of tracking on a 22-character wordmark. */
+@media (max-width: 560px) {
+  :root { --sitebar-h: 48px; }
+  .sitebar { padding: 0 16px; }
+  .sitebar__mark { font-size: 11px; letter-spacing: 2px; }
+  .sitebar__note { display: none; }
+}
+
 .app {
   display: grid;
   grid-template-rows: auto 1fr;
-  height: 100dvh;
+  height: calc(100dvh - var(--sitebar-h));
   min-height: 0;
   background: var(--sand);
 }
@@ -2831,7 +2877,8 @@ svg [tabindex]:focus-visible { outline: 2px solid var(--focus); outline-offset: 
     815  — 85px of slack at 900px, and the list is the part that gives:
          .sidebar__sections scrolls below ~790px rather than pushing the
          walkthrough buttons off the bottom, which is the one failure that
-         would matter. Under 700px the map stands down entirely (16k). */
+         would matter. The map stands down entirely below a 756px window
+         (16k) — 700px of sidebar plus the 56px site bar above it. */
 
 .sidebar {
   position: relative;
@@ -4952,12 +4999,20 @@ svg [tabindex]:focus-visible { outline: 2px solid var(--focus); outline-offset: 
   .sidebar .minimap { display: none; }
 }
 
-/* a short viewport cannot have both the eight rows and the map. The rows win:
-   they are the only way to reach section 8 of a 12,280px board. */
-@media (max-height: 700px) {
+/* A short viewport cannot have both the eight rows and the map. The rows win:
+   they are the only way to reach section 8 of a 12,280px board.
+
+   THE SITE BAR IS PART OF THIS BUDGET. These two breakpoints were measured
+   against the window, back when the board owned the whole of it. The bar now
+   takes 56px off the top, so a 768px laptop gives the sidebar the 712px that
+   a 712px window used to — and at 768 the eight-row list was scrolling with
+   96px, nearly three rows, hidden behind it. Both numbers are raised by the
+   bar's height so they fire when the SIDEBAR is short, which is what they
+   were always about. 700 -> 756, 820 -> 876. */
+@media (max-height: 756px) {
   .sidebar .minimap { display: none; }
 }
-@media (max-height: 820px) {
+@media (max-height: 876px) {
   .sidebar { padding-top: 12px; padding-bottom: 12px; }
   .sidebar__brand { padding-bottom: 12px; }
   .sidebar__group, .sidebar__tours { padding-top: 12px; }

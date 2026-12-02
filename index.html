@@ -1,8 +1,14 @@
 <!doctype html>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- UNLISTED. This is a client proposal on a real business domain, which is
+     more findable than a project URL, not less. robots.txt asks crawlers not
+     to fetch; this asks them not to index what they fetch anyway, which is
+     the half that actually binds. Nothing on creatorlanestudios.com links
+     here, so there is no path in for a crawler to follow either. -->
+<meta name="robots" content="noindex, nofollow, noarchive, nosnippet, noimageindex">
 <title>A.R.T. &mdash; the pitch board</title>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&amp;family=IBM+Plex+Sans:wght@400;500;600;700&amp;family=IBM+Plex+Mono:wght@400;500;600;700&amp;family=Caveat:wght@500&amp;display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&amp;family=IBM+Plex+Sans:wght@400;500;600;700&amp;family=IBM+Plex+Mono:wght@400;500;600;700&amp;family=Caveat:wght@500&amp;family=Montserrat:wght@700&amp;display=swap">
 <link rel="stylesheet" href="css/app.css">
 
 <!-- SPEC §4 called for a fragment with no doctype and no viewport meta. That
@@ -26,6 +32,21 @@
      sidebar spans both grid rows down the left, the slim top bar and the pan
      surface sit beside it. The column width is the --sidebar-w token, so the
      rail stays tunable from the stylesheet and narrows on its own. -->
+
+<!-- ====================================================== the site bar ====
+     Creator Lane Studios' own chrome, so the board reads as a page of the
+     studio's site rather than a loose link. Values are read off the live
+     site, not guessed: #161616, Montserrat 700, uppercase, 4px of tracking,
+     #F7F7F7. The wordmark goes home; the right side says plainly that this
+     page is not listed anywhere.
+
+     It sits OUTSIDE .app on purpose. .app is a 100dvh grid, so the bar's
+     height is subtracted from it in app.css via --sitebar-h; nesting the bar
+     inside would have pushed the board's own toolbar off the bottom. -->
+<header class="sitebar">
+  <a class="sitebar__mark" href="https://creatorlanestudios.com/">Creator Lane Studios</a>
+  <span class="sitebar__note">Private preview</span>
+</header>
 
 <div class="app app--board">
 
