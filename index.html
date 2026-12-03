@@ -8,8 +8,8 @@
      here, so there is no path in for a crawler to follow either. -->
 <meta name="robots" content="noindex, nofollow, noarchive, nosnippet, noimageindex">
 <title>A.R.T. &mdash; the pitch board</title>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&amp;family=IBM+Plex+Sans:wght@400;500;600;700&amp;family=IBM+Plex+Mono:wght@400;500;600;700&amp;family=Caveat:wght@500&amp;family=Montserrat:wght@700&amp;display=swap">
-<link rel="stylesheet" href="css/app.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&amp;family=IBM+Plex+Sans:wght@400;500;600;700&amp;family=IBM+Plex+Mono:wght@400;500;600;700&amp;family=Caveat:wght@500&amp;display=swap">
+<link rel="stylesheet" href="/art-pitch-board/css/app.css">
 
 <!-- SPEC §4 called for a fragment with no doctype and no viewport meta. That
      contract came from publishing this as a Claude Artifact, which requires a
@@ -33,19 +33,34 @@
      surface sit beside it. The column width is the --sidebar-w token, so the
      rail stays tunable from the stylesheet and narrows on its own. -->
 
-<!-- ====================================================== the site bar ====
-     Creator Lane Studios' own chrome, so the board reads as a page of the
-     studio's site rather than a loose link. Values are read off the live
-     site, not guessed: #161616, Montserrat 700, uppercase, 4px of tracking,
-     #F7F7F7. The wordmark goes home; the right side says plainly that this
-     page is not listed anywhere.
+<!-- ===================================================== the studio header ==
+     The real header from creatorlanestudios.com, reproduced rather than
+     linked. The studio stylesheet defines `.brand` and `.btn`, and this board
+     already owns both (css/app.css:440 is the A.R.T. sidebar wordmark, :1133
+     is every control on the board), so linking styles.css would restyle the
+     board. Every rule is carried over verbatim under a clsnav- prefix with
+     each var() resolved to a literal; see css/app.css for the citations.
 
-     It sits OUTSIDE .app on purpose. .app is a 100dvh grid, so the bar's
-     height is subtracted from it in app.css via --sitebar-h; nesting the bar
-     inside would have pushed the board's own toolbar off the bottom. -->
-<header class="sitebar">
-  <a class="sitebar__mark" href="https://creatorlanestudios.com/">Creator Lane Studios</a>
-  <span class="sitebar__note">Private preview</span>
+     The bar that was here before -- #161616, Montserrat 700, 4px tracking,
+     56px -- was read off the OLD GoDaddy site that used to sit on this
+     domain and still answers with its headers. None of it was right. The
+     real bar is 71px, pale lavender over the studio's dusk sky, plum ink,
+     system type. Measured on the live site, not assumed.
+
+     The sprite has to stay in the DOM and stay 0x0 -- never display:none and
+     never [hidden] -- or <use href="#mark"> has nothing to pull from. -->
+
+<svg class="clsnav-sprite" aria-hidden="true"><defs>
+<linearGradient id="mk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1A2754"/><stop offset=".55" stop-color="#5E4DA8"/><stop offset="1" stop-color="#E6B9CF"/></linearGradient>
+</defs>
+<symbol id="mark" viewBox="0 0 40 40"><rect width="40" height="40" rx="11" fill="url(#mk)"/><path d="M8 40C9 32 29 31 28 24.500C27.300 20.500 19 21 20 16.500L21 16.500C21.500 20 33 19 33.500 25C34 32 25 34 25 40Z" fill="#fff"/><circle cx="20.500" cy="10" r="4.200" fill="#F6E3AE"/></symbol></svg>
+
+<header class="clsnav">
+  <div class="clsnav__wrap clsnav__in">
+    <a class="clsnav__brand" href="https://creatorlanestudios.com/"><svg viewBox="0 0 40 40" aria-hidden="true"><use href="#mark"/></svg>Creator Lane Studios</a>
+    <nav class="clsnav__links" aria-label="Creator Lane Studios"><a href="https://creatorlanestudios.com/#family">Family apps</a><a href="https://creatorlanestudios.com/#custom">Custom development</a><a href="https://creatorlanestudios.com/consulting">Consulting</a></nav>
+    <span class="clsnav__note">Private preview</span>
+  </div>
 </header>
 
 <div class="app app--board">
@@ -174,10 +189,18 @@
 
       <svg class="wires" id="art-wires" width="4200" height="12280" viewBox="0 0 4200 12280" aria-hidden="true" focusable="false">
         <defs>
-          <!-- the hero's own axis: the week builder's right edge (2720,3990) to
-               the family phone's left edge (2900,4220), across the channel that
-               section 3 leaves open for exactly this -->
-          <linearGradient id="art-grad-handoff" gradientUnits="userSpaceOnUse" x1="2720" y1="3990" x2="2900" y2="4220">
+          <!-- The hero's own axis, in WORLD units, running along the handoff
+               wire: the week builder's right edge to the family phone's left
+               edge, across the channel section 3 leaves open for exactly this.
+
+               These numbers have to track the path canvas.js actually draws.
+               They stopped: the axis still read (2720,3990)->(2900,4220) while
+               the path had moved to y 3727-3739, so with userSpaceOnUse and
+               the default pad spread, every point on it projected before the
+               axis start and clamped to stop A — the wire was painting FLAT,
+               not as a gradient, and had been for as long as the geometry has
+               been where it is. Measured off the live path's bbox. -->
+          <linearGradient id="art-grad-handoff" gradientUnits="userSpaceOnUse" x1="2720" y1="3739" x2="2850" y2="3727">
             <stop class="wire__stop wire__stop--a" offset="0" stop-color="currentColor"></stop>
             <stop class="wire__stop wire__stop--b" offset="1" stop-color="currentColor"></stop>
           </linearGradient>
@@ -222,16 +245,16 @@
 
 </div>
 
-<script src="js/core.js"></script>
-<script src="js/data.js"></script>
-<script src="js/prep.js"></script>
-<script src="js/metrics.js"></script>
-<script src="js/charts.js"></script>
-<script src="js/zone-story.js"></script>
-<script src="js/zone-practitioner.js"></script>
-<script src="js/zone-family.js"></script>
-<script src="js/zone-owner.js"></script>
-<script src="js/zone-platform.js"></script>
-<script src="js/zone-business.js"></script>
-<script src="js/canvas.js"></script>
-<script src="js/app.js"></script>
+<script src="/art-pitch-board/js/core.js"></script>
+<script src="/art-pitch-board/js/data.js"></script>
+<script src="/art-pitch-board/js/prep.js"></script>
+<script src="/art-pitch-board/js/metrics.js"></script>
+<script src="/art-pitch-board/js/charts.js"></script>
+<script src="/art-pitch-board/js/zone-story.js"></script>
+<script src="/art-pitch-board/js/zone-practitioner.js"></script>
+<script src="/art-pitch-board/js/zone-family.js"></script>
+<script src="/art-pitch-board/js/zone-owner.js"></script>
+<script src="/art-pitch-board/js/zone-platform.js"></script>
+<script src="/art-pitch-board/js/zone-business.js"></script>
+<script src="/art-pitch-board/js/canvas.js"></script>
+<script src="/art-pitch-board/js/app.js"></script>

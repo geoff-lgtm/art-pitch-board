@@ -361,44 +361,91 @@ button, input, select, textarea { font: inherit; color: inherit; }
 button { background: none; border: 0; padding: 0; }
 a { color: var(--navy-mid); text-decoration-thickness: 1px; text-underline-offset: 2px; }
 
-/* --- the studio's site bar, and the room it takes ------------------------ */
-/* The board is a 100dvh application, so anything above it has to come OUT of
-   that height or the bottom of the board goes under the fold. One token does
-   it, and the bar and the app both read from it. */
-:root { --sitebar-h: 56px; }
+/* --- the studio header, and the room it takes ---------------------------- */
+/* The board is a 100dvh application, so anything above it comes OUT of that
+   height or the bottom of the board goes under the fold. One token does it,
+   and the bar and the app both read from it.
 
-.sitebar {
-  height: var(--sitebar-h);
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-  padding: 0 24px;
-  background: #161616;            /* read off creatorlanestudios.com */
-  border-bottom: 1px solid rgba(255, 255, 255, .10);
+   71px is MEASURED on the live site, not assumed: .nav-in is 70px of content
+   and .nav adds a 1px bottom border, so the bar occupies 71. It is 71 at every
+   width -- the studio has no small-screen height override, so neither does
+   this. The bar this replaces was 56px, dropping to 48px on a phone; both
+   numbers, and its black/Montserrat/4px-tracking styling, were read off the
+   OLD GoDaddy site that used to sit on this domain. None of it was the real
+   site. (sw.js in the studio repo exists to clean up that site's service
+   worker, which is why its headers were still answering.) */
+:root { --sitebar-h: 71px; }
+
+/* The sprite must stay in the DOM and stay 0x0 -- never display:none, never
+   [hidden] -- or <use href="#mark"> has nothing to pull from. */
+.clsnav-sprite { position: absolute; width: 0; height: 0; }
+
+.clsnav {
+  position: sticky; top: 0; z-index: 50;
+  border-bottom: 1px solid rgba(255, 255, 255, .45);
+
+  /* The studio paints rgba(233,227,248,.80) over a FIXED full-viewport .sky
+     (styles.css:42-45). This board has no .sky and its ground is cream, so the
+     bar carries the top 71px of that sky itself: layers 2-4 ARE the sky, each
+     sized to a 100vh box so the gradient geometry resolves exactly as it does
+     on the studio site, and layer 1 is the nav's own film.
+
+     The studio's `backdrop-filter: saturate(140%) blur(14px)` is deliberately
+     not reproduced: nothing ever passes under this bar -- html and body are
+     overflow:hidden and .app starts below it -- so it would buy nothing and
+     cost a compositing layer on a canvas already transforming a 4200x12280
+     world. */
+  background:
+    linear-gradient(rgba(233, 227, 248, .80), rgba(233, 227, 248, .80)),
+    radial-gradient(1200px 700px at 12% -8%, rgba(255, 255, 255, .55), transparent 62%),
+    radial-gradient(900px 600px at 88% 6%, rgba(255, 255, 255, .30), transparent 60%),
+    linear-gradient(168deg, #A697D6 0%, #BFB6E6 46%, #F1D2DC 100%);
+  background-size: 100% 100%, 100% 100vh, 100% 100vh, 100% 100vh;
+  background-repeat: no-repeat;
+  background-position: 0 0;
+
+  /* The studio inherits these from its body. This board's body is IBM Plex
+     Sans / #55504B (app.css:347), so without them the wordmark is guaranteed
+     to render in the wrong face and the wrong colour. */
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Inter, Roboto, "Helvetica Neue", Arial, sans-serif;
+  color: #3B3068;                                    /* the studio's --plum */
 }
-.sitebar__mark {
-  font: 700 14px/1 Montserrat, var(--font-ui);
-  letter-spacing: 4px;
-  text-transform: uppercase;
-  color: #F7F7F7;
-  text-decoration: none;
-  white-space: nowrap;
+
+/* app.css:362 gives every <a> --navy-mid and leaves the browser underline on.
+   The studio relies on its own `a { color: inherit; text-decoration: none }`,
+   which this board has no equivalent of. */
+.clsnav a { color: inherit; text-decoration: none; }
+
+.clsnav__wrap  { width: 100%; max-width: 1180px; margin: 0 auto; padding: 0 24px; }
+.clsnav__in    { display: flex; align-items: center; gap: 28px; height: 70px; }
+
+.clsnav__brand { display: inline-flex; align-items: center; gap: 11px; font-weight: 700; font-size: 18.5px; letter-spacing: -.03em; white-space: nowrap; }
+.clsnav__brand svg { width: 34px; height: 34px; flex: none; }
+
+.clsnav__links   { display: flex; gap: 4px; margin-left: auto; }
+.clsnav__links a { font-size: 15px; font-weight: 500; padding: 11px 13px; border-radius: 999px; transition: background .18s; }
+.clsnav__links a:hover { background: rgba(255, 255, 255, .6); }
+
+/* The studio's own pill component, standing in for its "Start a project" CTA.
+   On a proposal sent by hand the conversion has already happened; that this
+   page is unlisted is the fact worth carrying instead. */
+.clsnav__note { display: inline-flex; align-items: center; min-height: 44px; padding: 10px 18px; border-radius: 999px; background: rgba(255, 255, 255, .72); font-size: 15px; font-weight: 600; white-space: nowrap; }
+
+@media (max-width: 900px) {
+  /* The studio reveals a burger here. This board does not: all three links
+     LEAVE the proposal, the dropdown would open over the pan surface, and the
+     board's own section nav already becomes a horizontal number strip below
+     760px. A non-interactive header keeps the bar script-free. */
+  .clsnav__links { display: none; }
+  .clsnav__note  { margin-left: auto; }
 }
-.sitebar__mark:hover { color: #FFFFFF; text-decoration: underline; text-underline-offset: 4px; }
-.sitebar__note {
-  font: 500 11px/1 var(--font-ui);
-  letter-spacing: .12em;
-  text-transform: uppercase;
-  color: rgba(247, 247, 247, .55);
-  white-space: nowrap;
+@media (max-width: 600px) {
+  .clsnav__wrap { padding: 0 20px; }
+  /* No room beside a nowrap 18.5px wordmark at 375px. */
+  .clsnav__note { display: none; }
 }
-/* A phone has no room for 4px of tracking on a 22-character wordmark. */
-@media (max-width: 560px) {
-  :root { --sitebar-h: 48px; }
-  .sitebar { padding: 0 16px; }
-  .sitebar__mark { font-size: 11px; letter-spacing: 2px; }
-  .sitebar__note { display: none; }
+@media (prefers-reduced-motion: reduce) {
+  .clsnav, .clsnav * { transition: none !important; }
 }
 
 .app {
@@ -5002,17 +5049,20 @@ svg [tabindex]:focus-visible { outline: 2px solid var(--focus); outline-offset: 
 /* A short viewport cannot have both the eight rows and the map. The rows win:
    they are the only way to reach section 8 of a 12,280px board.
 
-   THE SITE BAR IS PART OF THIS BUDGET. These two breakpoints were measured
-   against the window, back when the board owned the whole of it. The bar now
-   takes 56px off the top, so a 768px laptop gives the sidebar the 712px that
-   a 712px window used to — and at 768 the eight-row list was scrolling with
-   96px, nearly three rows, hidden behind it. Both numbers are raised by the
-   bar's height so they fire when the SIDEBAR is short, which is what they
-   were always about. 700 -> 756, 820 -> 876. */
-@media (max-height: 756px) {
+   THE STUDIO HEADER IS PART OF THIS BUDGET. These two breakpoints were
+   measured against the window, back when the board owned the whole of it. The
+   header takes 71px off the top, so a 768px laptop gives the sidebar the 697px
+   that a 697px window used to — and at 768 the eight-row list was scrolling
+   with nearly three rows hidden behind it. Both numbers are raised by the
+   header's height so they fire when the SIDEBAR is short, which is what they
+   were always about: 700 -> 771, 820 -> 891. Verified by measuring the rail's
+   scrollHeight against its clientHeight at 640/720/768/900/1080, not by
+   reasoning about it — the first attempt at this arithmetic moved a
+   breakpoint that could never fire. */
+@media (max-height: 771px) {
   .sidebar .minimap { display: none; }
 }
-@media (max-height: 876px) {
+@media (max-height: 891px) {
   .sidebar { padding-top: 12px; padding-bottom: 12px; }
   .sidebar__brand { padding-bottom: 12px; }
   .sidebar__group, .sidebar__tours { padding-top: 12px; }
